@@ -12,7 +12,8 @@ import {
   Edit,
   Trash2,
   Search,
-  Play
+  Play,
+  Scissors
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -45,6 +46,15 @@ const SuperAdminDashboard = () => {
   });
 
   useEffect(() => {
+    // Check if redirected from edit video page
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('action') === 'upload') {
+      setActiveTab('videos');
+      setShowUploadForm(true);
+      // Clean up URL
+      window.history.replaceState({}, '', '/super-admin');
+    }
+
     if (activeTab === "videos" || activeTab === "subjects") {
       fetchSubjects();
       if (activeTab === "videos") {
@@ -451,13 +461,23 @@ const SuperAdminDashboard = () => {
                 <h1 className="text-3xl font-display font-bold text-[hsl(40,40%,90%)] drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
                   Video Management
                 </h1>
-                <Button 
-                  className="gold-button"
-                  onClick={() => setShowUploadForm(true)}
-                >
-                  <Plus className="w-4 h-4 mr-2" />
-                  Upload Video
-                </Button>
+                <div className="flex gap-3">
+                  <Button 
+                    variant="outline"
+                    className="border-primary text-primary hover:bg-primary/10"
+                    onClick={() => navigate("/edit-video")}
+                  >
+                    <Scissors className="w-4 h-4 mr-2" />
+                    Edit Video
+                  </Button>
+                  <Button 
+                    className="gold-button"
+                    onClick={() => setShowUploadForm(true)}
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    Upload Video
+                  </Button>
+                </div>
               </div>
 
               {loading ? (

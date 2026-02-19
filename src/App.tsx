@@ -12,6 +12,7 @@ import Subjects from "./pages/Subjects";
 import Reports from "./pages/Reports";
 import DownloadRequests from "./pages/DownloadRequests";
 import SuperAdminDashboard from "./pages/SuperAdminDashboard";
+import EditVideo from "./pages/EditVideo";
 import Settings from "./pages/Settings";
 import NotFound from "./pages/NotFound";
 
@@ -42,6 +43,7 @@ const App = () => (
           <Route path="/download-requests" element={<DownloadRequests />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/super-admin" element={<SuperAdminDashboard />} />
+          <Route path="/edit-video" element={<EditVideo />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

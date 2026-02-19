@@ -1,5 +1,5 @@
-import { useState, useRef } from "react";
-import { X, Upload, Loader2 } from "lucide-react";
+import { useState, useRef, useEffect } from "react";
+import { X, Upload, Loader2, Scissors } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { API_ENDPOINTS } from "@/config/api";
+import VideoEditor from "./VideoEditor";
 
 interface VideoUploadFormProps {
   onClose: () => void;
@@ -33,8 +34,29 @@ const VideoUploadForm = ({ onClose, onSuccess, subjects }: VideoUploadFormProps)
   const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [showEditor, setShowEditor] = useState(false);
   const videoInputRef = useRef<HTMLInputElement>(null);
   const thumbnailInputRef = useRef<HTMLInputElement>(null);
+
+  // Check for edited video from sessionStorage
+  useEffect(() => {
+    const editedVideoBase64 = sessionStorage.getItem("editedVideo");
+    const editedVideoName = sessionStorage.getItem("editedVideoName");
+    
+    if (editedVideoBase64 && editedVideoName) {
+      // Convert base64 back to File
+      fetch(editedVideoBase64)
+        .then(res => res.blob())
+        .then(blob => {
+          const file = new File([blob], editedVideoName, { type: "video/mp4" });
+          setVideoFile(file);
+          // Clear sessionStorage
+          sessionStorage.removeItem("editedVideo");
+          sessionStorage.removeItem("editedVideoName");
+        })
+        .catch(err => console.error("Error loading edited video:", err));
+    }
+  }, []);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -50,6 +72,11 @@ const VideoUploadForm = ({ onClose, onSuccess, subjects }: VideoUploadFormProps)
         setThumbnailFile(file);
       }
     }
+  };
+
+  const handleEditedVideo = (editedFile: File) => {
+    setVideoFile(editedFile);
+    setShowEditor(false);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -121,6 +148,16 @@ const VideoUploadForm = ({ onClose, onSuccess, subjects }: VideoUploadFormProps)
     }
   };
 
+  if (showEditor && videoFile) {
+    return (
+      <VideoEditor
+        videoFile={videoFile}
+        onEditedVideo={handleEditedVideo}
+        onClose={() => setShowEditor(false)}
+      />
+    );
+  }
+
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
       <div className="bg-card/90 backdrop-blur-md rounded-xl shadow-[0_8px_32px_rgba(0,0,0,0.8)] w-full max-w-2xl max-h-[90vh] overflow-y-auto">
@@ -155,9 +192,21 @@ const VideoUploadForm = ({ onClose, onSuccess, subjects }: VideoUploadFormProps)
                   className="text-[hsl(40,40%,90%)]"
                 />
                 {videoFile && (
-                  <span className="text-sm text-[hsl(40,35%,85%)]">
-                    {videoFile.name}
-                  </span>
+                  <>
+                    <span className="text-sm text-[hsl(40,35%,85%)]">
+                      {videoFile.name}
+                    </span>
+                    <Button
+                      type="button"
+                      onClick={() => setShowEditor(true)}
+                      variant="outline"
+                      size="sm"
+                      className="border-primary text-primary hover:bg-primary/10"
+                    >
+                      <Scissors className="w-4 h-4 mr-2" />
+                      Edit Video
+                    </Button>
+                  </>
                 )}
               </div>
             </div>
